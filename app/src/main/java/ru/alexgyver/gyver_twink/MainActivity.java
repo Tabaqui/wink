@@ -1,4 +1,4 @@
-package ru.alexgyver.GyverTwink;
+package ru.alexgyver.gyver_twink;
 
 import android.os.Bundle;
 import android.content.Intent;

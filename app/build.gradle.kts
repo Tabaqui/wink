@@ -1,5 +1,3 @@
-import shadow.bundletool.com.android.tools.r8.internal.tR
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -8,7 +6,7 @@ plugins {
 
 android {
 
-    namespace = "ru.alexgyver.GyverTwink"
+    namespace = "ru.alexgyver.gyver_twink"
     compileSdk {
         version = release(36)
     }

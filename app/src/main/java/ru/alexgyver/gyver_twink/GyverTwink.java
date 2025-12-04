@@ -1,23 +1,14 @@
-package ru.alexgyver.GyverTwink;
+package ru.alexgyver.gyver_twink;
 
 import processing.core.*; 
-import processing.data.*; 
-import processing.event.*; 
-import processing.opengl.*; 
+import processing.data.*;
 
 import processing.video.*; 
 import hypermedia.net.*; 
 import ketai.camera.*; 
 import ketai.net.*; 
 
-import java.util.HashMap; 
-import java.util.ArrayList; 
-import java.io.File; 
-import java.io.BufferedReader; 
-import java.io.PrintWriter; 
-import java.io.InputStream; 
-import java.io.OutputStream; 
-import java.io.IOException; 
+import java.util.HashMap;
 
 public class GyverTwink extends PApplet {
 
