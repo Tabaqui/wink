@@ -61,6 +61,12 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
 
+//    implementation(libs.camera.media3)
+    implementation(libs.media3)
+
+    implementation("androidx.camera.media3:media3-effect:1.0.0-alpha04")
+
+
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
     implementation("androidx.activity:activity-compose:1.9.3")

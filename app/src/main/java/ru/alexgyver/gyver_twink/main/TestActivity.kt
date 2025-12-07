@@ -1,43 +1,92 @@
 package ru.alexgyver.gyver_twink.main
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
+import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import ru.alexgyver.gyver_twink.ui.TreeCameraScreen
-import ru.alexgyver.gyver_twink.ui.imageCaptureBuild
-import ru.alexgyver.gyver_twink.ui.resolutionSelectorBuild
 
 class TestActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge() // not working properly on me phone
 
-        val ic = imageCaptureBuild(resolutionSelectorBuild())
-
         super.onCreate(savedInstanceState)
+
+        handleCameraPermission()
+
 
 
         setContent {
-            MaterialTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
+            val permissionGranted = isCameraPermissionGranted.collectAsState().value
 
+            MaterialTheme {
+
+                if (permissionGranted == true) {
                     TreeCameraScreen(
-//                        ic = ic,
-                        onBackClick = {},
-                        onGalleryClick = {}
-                    ) { }
+                    )
+                } else if (permissionGranted == false) {
+                    // If permission is not granted, display a button to request camera permission
+                    Button(
+                        onClick = {
+                            // Invoke the method from BaseActivity to handle permission request
+                            handleCameraPermission()
+                        },
+                    ) {
+                        Text(text = "Start Capture")
+                    }
                 }
             }
         }
+    }
 
 
+    private val _isCameraPermissionGranted: MutableStateFlow<Boolean?> = MutableStateFlow(null)
+    val isCameraPermissionGranted: StateFlow<Boolean?> = _isCameraPermissionGranted
+
+    // Declare a launcher for the camera permission request, handling the permission result
+    private val cameraPermissionRequestLauncher: ActivityResultLauncher<String> =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                // Permission granted, update the state
+                _isCameraPermissionGranted.value = true
+            } else {
+                // Permission denied: inform the user to enable it through settings
+                Toast.makeText(
+                    this,
+                    "Go to settings and enable camera permission to use this feature",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+    // Checks camera permission and either starts the camera directly or requests permission
+    fun handleCameraPermission() {
+        when {
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED -> {
+                // Permission is already granted, update the state
+                _isCameraPermissionGranted.value = true
+            }
+
+            else -> {
+                // Permission is not granted: request it
+                cameraPermissionRequestLauncher.launch(Manifest.permission.CAMERA)
+            }
+        }
     }
 }

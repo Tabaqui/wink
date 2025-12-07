@@ -3,7 +3,6 @@ package ru.alexgyver.gyver_twink.ui
 import android.util.Size
 import android.view.Surface
 import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.Preview
 import androidx.camera.core.Preview.SurfaceProvider
@@ -19,11 +18,6 @@ fun previewBuild(resolutionSelector: ResolutionSelector, surfaceProvider: Surfac
     .also {
         it.surfaceProvider = surfaceProvider
     }
-
-fun analysisBuild(): ImageAnalysis = ImageAnalysis.Builder()
-    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-    .setResolutionSelector(resolutionSelectorBuild(Size(1280, 720)))
-    .build()
 
 fun resolutionSelectorBuild(size: Size = Size(1080, 1920)): ResolutionSelector = ResolutionSelector.Builder()
     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)

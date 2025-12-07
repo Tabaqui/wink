@@ -10,6 +10,8 @@ activityCompose = "1.11.0"
 composeBom = "2025.10.01"
 textRecognition = "16.0.1"
 camera = "1.5.1"
+media3Effect="1.0.0-alpla04"
+media3EffectVersion = "1.6.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -28,7 +30,13 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camera" }
 camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camera" }
-camera-view = {group = "androidx.camera", name = "camera-view", version.ref = "camera" }
+camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camera" }
+
+camera-media3 = { group = "androidx.camera.media3", name = "media3-effect", version.ref = "media3Effect" }
+#implementation("androidx.camera.media3:media3-effect:1.0.0-alpha04")
+
+media3 = { group = "androidx.media3", name = "media3-effect", version.ref = "media3EffectVersion" }
+
 
 text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "textRecognition" }
 
