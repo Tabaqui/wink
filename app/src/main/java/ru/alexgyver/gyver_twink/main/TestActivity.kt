@@ -1,8 +1,16 @@
 package ru.alexgyver.gyver_twink.main
 
 import android.Manifest
+import android.content.ContentValues
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.os.storage.StorageManager
+import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,10 +21,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import ru.alexgyver.gyver_twink.ui.TreeCameraScreen
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.OutputStream
 
 class TestActivity : ComponentActivity() {
 
@@ -27,15 +40,34 @@ class TestActivity : ComponentActivity() {
 
         handleCameraPermission()
 
+        ActivityCompat.requestPermissions(this,
+            arrayOf(Manifest.permission.READ_MEDIA_IMAGES),
+            PackageManager.PERMISSION_GRANTED)
+
+//        val m = getSystemService(STORAGE_SERVICE) as StorageManager
+//
+//        val v = m.storageVolumes[0]
+//
+//        val f = File(v!!.directory!!.path + "/Download/" + "gradient.jpeg")
+//        val options = BitmapFactory.Options()
+//        options.inMutable = true
+//        val b = BitmapFactory.decodeFile(f.path, options)
+//
+//        println("!! ${b.height}")
+
+
 
 
         setContent {
+            val  bitmapSave : (Bitmap) -> Unit = { bitmap: Bitmap -> saveMediaToStorage(bitmap)}
             val permissionGranted = isCameraPermissionGranted.collectAsState().value
 
             MaterialTheme {
 
                 if (permissionGranted == true) {
                     TreeCameraScreen(
+                        bitmapSave = bitmapSave,
+//                        g = b
                     )
                 } else if (permissionGranted == false) {
                     // If permission is not granted, display a button to request camera permission
@@ -89,4 +121,32 @@ class TestActivity : ComponentActivity() {
             }
         }
     }
+
+    private fun saveMediaToStorage(bitmap: Bitmap) {
+        val filename = "${System.currentTimeMillis()}.jpg"
+        var fos: OutputStream? = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            contentResolver?.also { resolver ->
+                val contentValues = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
+                    put(MediaStore.MediaColumns.MIME_TYPE, "image/jpg")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
+                }
+                val imageUri: Uri? =
+                    resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+                fos = imageUri?.let { resolver.openOutputStream(it) }
+            }
+        } else {
+            val imagesDir =
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+            val image = File(imagesDir, filename)
+            fos = FileOutputStream(image)
+        }
+        fos?.use {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it)
+//            toast("Saved to Photos")
+            println("!! Done")
+        }
+    }
 }
+

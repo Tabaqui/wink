@@ -1,6 +1,13 @@
 package ru.alexgyver.gyver_twink.ui
 
+import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageProxy
 import androidx.compose.foundation.layout.Box
@@ -19,9 +26,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.component1
+import androidx.core.graphics.component2
+import androidx.core.graphics.component3
+import androidx.core.graphics.component4
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
+import androidx.core.graphics.set
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import kotlin.math.abs
+
 
 @Composable
 fun TreeCameraScreen(
+//    g: Bitmap,
+    bitmapSave: (Bitmap) -> Unit
 ) {
     val imageCapture = remember { imageCaptureBuild(resolutionSelectorBuild()) }
     val camera = remember { TreeCamera() }
@@ -47,7 +68,8 @@ fun TreeCameraScreen(
                 .padding(start = 16.dp, end = 16.dp, bottom = 32.dp)
                 .align(Alignment.BottomCenter)
                 .statusBarsPadding(),
-            onClick = { takePicture(localContext, imageCapture) }
+            onClick = { takePicture(localContext, imageCapture, bitmapSave) }
+//            onClick = { takePicture(localContext, imageCapture, bitmapSave, g) }
         ) {
             Text(
                 text = "Shoot"
@@ -57,12 +79,53 @@ fun TreeCameraScreen(
     }
 }
 
-fun  takePicture(localContext: Context, imageCapture: ImageCapture) {
+var dimBitmap: Bitmap? = null
+fun Bitmap.subtract(bitmap: Bitmap): Bitmap {
+    val outBitmap = createBitmap(width, height)
+    for (x in 0..<width) {
+        for (y in 0..<height) {
+            val (_, cR, cG, cB) = this[x, y]
+            val (_, dR, dG, dB) = bitmap[x, y]
+            val accentColor = Color.argb(255, abs(dR - cR), abs(dG - cG), abs(dB - cB))
+            outBitmap[x, y] = accentColor
+        }
+    }
+    return outBitmap
+}
+
+fun takePicture(
+    localContext: Context,
+    imageCapture: ImageCapture,
+    bitmapSave: (Bitmap) -> Unit,
+//    g: Bitmap
+) {
 
     val callback = object : ImageCapture.OnImageCapturedCallback() {
         override fun onCaptureSuccess(image: ImageProxy) {
-            image.toBitmap()
-            println("!!")
+            println("!! 1")
+            if (dimBitmap == null) {
+                dimBitmap = image.toBitmap()
+                println("!! 2")
+            } else {
+                val currentBitmap = image.toBitmap()
+                val outBitmap = currentBitmap.subtract(dimBitmap!!)
+//                val outBitmap = g
+                sample(outBitmap)
+
+                bitmapSave.invoke(outBitmap)
+
+                outBitmap.recycle()
+
+                // сохраняем результат
+                // вероятно забываем о нем т.к. дальнейшая обработка требует новых ресурсов либо складываем полученные карты в отдельную map/flow, которую надо будет очистить
+
+                dimBitmap!!.recycle()
+                dimBitmap = null
+                currentBitmap.recycle()
+                println("!! 3")
+
+            }
+
             super.onCaptureSuccess(image)
         }
     }
@@ -70,10 +133,63 @@ fun  takePicture(localContext: Context, imageCapture: ImageCapture) {
     imageCapture.takePicture(ContextCompat.getMainExecutor(localContext), callback)
 }
 
+enum class NoiseFilter(val size: Int) {
+    SMALL(4),
+    LARGE(16),
+    TEST(10)
+}
+
+private fun createContentValues(title: String, subfolder: String): ContentValues =
+    ContentValues().apply {
+        put(MediaStore.Images.Media.TITLE, "$title.png")
+        put(MediaStore.Images.Media.DISPLAY_NAME, "$title.png")
+        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+        put(MediaStore.Images.Media.DATE_ADDED, System.currentTimeMillis())
+        put(MediaStore.Images.Media.DATE_TAKEN, System.currentTimeMillis())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                "${Environment.DIRECTORY_PICTURES}/$subfolder"
+            )
+        }
+    }
+
+suspend fun saveShareBitmap(
+    applicationContext: Context,
+    bitmap: Bitmap,
+    subfolder: String,
+    filename: String
+): List<Any> =
+    withContext(Dispatchers.IO) {
+        val contentValues = createContentValues(filename, subfolder)
+
+        var uri: Uri? = null
+
+        try {
+            uri = applicationContext.contentResolver.insert(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues
+            ) ?: throw IOException("Failed to create new MediaStore record")
+
+            val stream = applicationContext.contentResolver.openOutputStream(uri)
+                ?: throw IOException("Failed to open output stream")
+
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+            stream.flush()
+            stream.close()
+        } catch (e: IOException) {
+            if (uri != null) {
+                applicationContext.contentResolver.delete(uri, null, null)
+            }
+        }
+
+        return@withContext listOf(uri ?: Uri.parse(""), filename)
+    }
+
+
 @Preview
 @Composable
 fun CameraScreen_Preview() {
-    TreeCameraScreen(
-
-    )
+//    TreeCameraScreen(
+//        {}
+//    )
 }

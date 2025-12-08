@@ -19,7 +19,7 @@ fun previewBuild(resolutionSelector: ResolutionSelector, surfaceProvider: Surfac
         it.surfaceProvider = surfaceProvider
     }
 
-fun resolutionSelectorBuild(size: Size = Size(1080, 1920)): ResolutionSelector = ResolutionSelector.Builder()
+fun resolutionSelectorBuild(size: Size = Size(720, 1280)): ResolutionSelector = ResolutionSelector.Builder()
     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
     .setResolutionStrategy(
         ResolutionStrategy(
