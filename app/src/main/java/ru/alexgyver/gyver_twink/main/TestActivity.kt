@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.storage.StorageManager
 import android.provider.MediaStore
+import android.util.MutableShort
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,10 +22,21 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import ru.alexgyver.gyver_twink.ui.TreeCameraScreen
 import java.io.File
 import java.io.FileInputStream
@@ -33,6 +45,7 @@ import java.io.OutputStream
 
 class TestActivity : ComponentActivity() {
 
+    @OptIn(FlowPreview::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge() // not working properly on me phone
 
@@ -55,6 +68,7 @@ class TestActivity : ComponentActivity() {
 //
 //        println("!! ${b.height}")
 
+        val state = MutableSharedFlow<String>(replay = 1)
 
 
 
@@ -64,9 +78,26 @@ class TestActivity : ComponentActivity() {
 
             MaterialTheme {
 
+//                val valueD = remember { mutableStateOf("0.0") }
+
+
+                var currentText by rememberSaveable { mutableStateOf("") }
+
+                val d = state.debounce(500).collectAsState("")
+
+//                var t =  remember { TextFieldValue("0.0") }
+
+                val onValueChange = { valueDtext: String ->
+//                    t.text = valueDtext
+                    state.tryEmit(valueDtext)
+                    Unit
+                }
+
                 if (permissionGranted == true) {
                     TreeCameraScreen(
+//                        value = t,
                         bitmapSave = bitmapSave,
+                        onValueChange = onValueChange,
 //                        g = b
                     )
                 } else if (permissionGranted == false) {
