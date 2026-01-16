@@ -1,6 +1,7 @@
 package ru.alexgyver.gyver_twink.main
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -45,6 +46,7 @@ import java.io.OutputStream
 
 class TestActivity : ComponentActivity() {
 
+    @SuppressLint("FlowOperatorInvokedInComposition")
     @OptIn(FlowPreview::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge() // not working properly on me phone
@@ -57,17 +59,6 @@ class TestActivity : ComponentActivity() {
             arrayOf(Manifest.permission.READ_MEDIA_IMAGES),
             PackageManager.PERMISSION_GRANTED)
 
-//        val m = getSystemService(STORAGE_SERVICE) as StorageManager
-//
-//        val v = m.storageVolumes[0]
-//
-//        val f = File(v!!.directory!!.path + "/Download/" + "gradient.jpeg")
-//        val options = BitmapFactory.Options()
-//        options.inMutable = true
-//        val b = BitmapFactory.decodeFile(f.path, options)
-//
-//        println("!! ${b.height}")
-
         val state = MutableSharedFlow<String>(replay = 1)
 
 
@@ -78,30 +69,19 @@ class TestActivity : ComponentActivity() {
 
             MaterialTheme {
 
-//                val valueD = remember { mutableStateOf("0.0") }
-
-
-                var currentText by rememberSaveable { mutableStateOf("") }
-
-                val d = state.debounce(500).collectAsState("")
-
-//                var t =  remember { TextFieldValue("0.0") }
 
                 val onValueChange = { valueDtext: String ->
-//                    t.text = valueDtext
                     state.tryEmit(valueDtext)
                     Unit
                 }
 
                 if (permissionGranted == true) {
                     TreeCameraScreen(
-//                        value = t,
                         bitmapSave = bitmapSave,
                         onValueChange = onValueChange,
 //                        g = b
                     )
                 } else if (permissionGranted == false) {
-                    // If permission is not granted, display a button to request camera permission
                     Button(
                         onClick = {
                             // Invoke the method from BaseActivity to handle permission request
@@ -175,7 +155,6 @@ class TestActivity : ComponentActivity() {
         }
         fos?.use {
             bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it)
-//            toast("Saved to Photos")
             println("!! Done")
         }
     }

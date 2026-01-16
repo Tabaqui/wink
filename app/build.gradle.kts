@@ -61,7 +61,7 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
 
-//    implementation(libs.camera.media3)
+    implementation(libs.camera.media3)
     implementation(libs.media3)
 
     implementation("androidx.camera.media3:media3-effect:1.0.0-alpha04")
