@@ -33,9 +33,18 @@ android {
         }
     }
 
+//    compileOptions {
+//        sourceCompatibility = JavaVersion.VERSION_17
+//        targetCompatibility = JavaVersion.VERSION_17
+//    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    packagingOptions {
+        resources {
+            excludes += listOf("META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties")        }
     }
 
     kotlinOptions {
@@ -80,5 +89,8 @@ dependencies {
 
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
+
+    implementation("com.hivemq:hivemq-mqtt-client:1.3.0")
+
 }
 

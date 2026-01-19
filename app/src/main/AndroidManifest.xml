@@ -15,7 +15,7 @@
 
 
     <application android:icon="@mipmap/ic_launcher" android:label="GyverTwink">
-        <activity android:name=".main.TestActivity"
+        <activity android:name=".mqtt.MqttActivity"
             android:exported="true"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen">
             <intent-filter>
