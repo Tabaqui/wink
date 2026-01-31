@@ -13,6 +13,10 @@ camera = "1.5.1"
 media3Effect="1.0.0-alpla04"
 media3EffectVersion = "1.6.1"
 
+kotlinx-serialization = "1.9.0"
+
+kotlinx-coroutines = "1.10.2"
+
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -37,6 +41,10 @@ camera-media3 = { group = "androidx.camera.media3", name = "media3-effect", vers
 
 media3 = { group = "androidx.media3", name = "media3-effect", version.ref = "media3EffectVersion" }
 
+kotlinx-serialization-cbor = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-cbor", version.ref = "kotlinx-serialization" }
+
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 
 text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "textRecognition" }
 
@@ -44,4 +52,5 @@ text-recognition = { module = "com.google.mlkit:text-recognition", version.ref =
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 

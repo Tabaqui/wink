@@ -1,7 +1,10 @@
+import shadow.bundletool.com.android.tools.r8.internal.li
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -92,5 +95,11 @@ dependencies {
 
     implementation("com.hivemq:hivemq-mqtt-client:1.3.0")
 
+    implementation(libs.kotlinx.serialization.cbor)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.core)
+
+    val koin_version = "4.1.1"
+    implementation("io.insert-koin:koin-android:${koin_version}")
 }
 
