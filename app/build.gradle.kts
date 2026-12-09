@@ -5,6 +5,7 @@ plugins {
 //    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+//    alias(libs.plugins.koin.compiler)
 }
 
 android {
@@ -99,7 +100,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
 
-    val koin_version = "4.1.1"
-    implementation("io.insert-koin:koin-android:${koin_version}")
+//    implementation(libs.android.appcompat)
+    implementation(libs.koin.android)
 }
 

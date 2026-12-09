@@ -15,10 +15,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.core.scope.Scope
 import java.util.function.Consumer
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val SESSION_INTERVAL = 10L // Keep session for 1 hour after disconnect
 
@@ -127,7 +129,7 @@ class MqttManager(
         } else {
             while (msgClient.client.state == MqttClientState.CONNECTING || msgClient.client.state == MqttClientState.CONNECTING_RECONNECT || msgClient.client.state == MqttClientState.DISCONNECTED_RECONNECT) {
                 emit("Connecting")
-                delay(500)
+                delay(500.milliseconds)
                 return@flow
             }
             emit("Disconnected")
@@ -142,6 +144,7 @@ class MqttManager(
             emit("Connected")
         }
     }
+        .flowOn(Dispatchers.IO)
 
 
     companion object {

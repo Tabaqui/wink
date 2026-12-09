@@ -12,6 +12,8 @@ textRecognition = "16.0.1"
 camera = "1.5.1"
 media3Effect="1.0.0-alpla04"
 media3EffectVersion = "1.6.1"
+koin = "4.2.2"
+koin-plugin = "1.2.1"
 
 kotlinx-serialization = "1.9.0"
 
@@ -47,10 +49,12 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 
 text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "textRecognition" }
+koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 #kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin" }
 
