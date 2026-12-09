@@ -7,34 +7,38 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.cbor.Cbor
+//import kotlinx.serialization.cbor.Cbor
 import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.encodeToByteArray
+import kotlinx.serialization.json.Json
 import ru.alexgyver.gyver_twink.calibrate.LightCommand
 
 
 @OptIn(ExperimentalSerializationApi::class)
 class Codec {
 
-    val cbor by lazy { Cbor {
-        useDefiniteLengthEncoding = true
-        preferCborLabelsOverNames = true
-        encodeValueTags = true
-    } }
+//    val cbor by lazy { Cbor {
+//        useDefiniteLengthEncoding = true
+//        preferCborLabelsOverNames = true
+//        encodeValueTags = true
+//    } }
 
-    inline fun <reified T> encode(toEncode: T): Flow<ByteArray> {
-        return flow { emit(cbor.encodeToByteArray(toEncode)) }
+    val json by lazy { Json {
+        explicitNulls
+    }}
+    inline fun <reified T> encode(toEncode: T): Flow<String> {
+        return flow { emit(json.encodeToString(toEncode)) }
     }
 
-    inline fun <reified T> decode(toDecode: ByteArray): Flow<T> {
-        return flow { emit(cbor.decodeFromByteArray(toDecode)) }
+    inline fun <reified T> decode(toDecode: String): Flow<T> {
+        return flow { emit(json.decodeFromString(toDecode)) }
     }
 
-    inline fun  encode(toEncode: List<LightCommand>): Flow<ByteArray> {
+    fun encode(toEncode: List<LightCommand>): Flow<String> {
         return toEncode.asFlow()
             .map {
-            println(">> ${it.toString()}")
-                cbor.encodeToByteArray(it)
+            println(">> $it")
+                json.encodeToString(it)
             }
     }
 }

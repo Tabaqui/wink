@@ -25,9 +25,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.cbor.Cbor
-import kotlinx.serialization.cbor.CborArray
-import kotlinx.serialization.cbor.CborLabel
+//import kotlinx.serialization.cbor.Cbor
+//import kotlinx.serialization.cbor.CborArray
+//import kotlinx.serialization.cbor.CborLabel
 import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.encodeToByteArray
 import ru.alexgyver.gyver_twink.calibrate.domain.Codec
@@ -57,7 +57,7 @@ class SmartHomeViewModel(
     fun calibrate() {
         viewModelScope.launch {
             codec.encode(LightCommand.ALL_ON)
-                .map { mqttManager.publish("el", it) }
+                .map { mqttManager.publish("el", it.toByteArray()) }
                 .collect()
         }
     }
@@ -95,9 +95,9 @@ class SmartHomeViewModel(
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class LightEvent(
-    @CborLabel(0)
+//    @CborLabel(0)
     val on: Boolean,
-    @CborLabel(1)
+//    @CborLabel(1)
     val num: Int
 ) {
 
@@ -114,9 +114,9 @@ data class LightEvent(
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class LightCommand(
-    @CborLabel(0)
+//    @CborLabel(0)
     val on: Boolean,
-    @CborLabel(1)
+//    @CborLabel(1)
     val num: Short
 ) {
     companion object {

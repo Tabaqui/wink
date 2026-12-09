@@ -96,7 +96,7 @@ dependencies {
 
     implementation("com.hivemq:hivemq-mqtt-client:1.3.0")
 
-    implementation(libs.kotlinx.serialization.cbor)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
 

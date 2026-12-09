@@ -53,13 +53,13 @@ class MqttManager(
     fun subscribe(
         topic: String,
         qos: MqttQos = MqttQos.EXACTLY_ONCE,
-    ): Flow<ByteArray> {
-        val subscribeFlow = MutableStateFlow<ByteArray?>(null)
+    ): Flow<String> {
+        val subscribeFlow = MutableStateFlow<String?>(null)
 
         val callback = Consumer<Mqtt5Publish> { publish ->
             val bytes = publish.payloadAsBytes
-            Log.d(TAG, "Message received on topic '${publish.topic}': $bytes")
-            subscribeFlow.value = bytes
+            Log.d(TAG, "Message received on topic '${publish.topic}': ${bytes.contentToString()}")
+            subscribeFlow.value = "Pubd"
         }
 
         msgClient.client
@@ -71,7 +71,7 @@ class MqttManager(
             .whenComplete { _, throwable ->
                 if (throwable == null) {
                     Log.i(TAG, "Subscribed to topic '$topic'")
-                    subscribeFlow.value = byteArrayOf()
+                    subscribeFlow.value = "Subsc"
                 } else {
                     Log.e(TAG, "Failed to subscribe to topic '$topic'", throwable)
                     throw throwable
