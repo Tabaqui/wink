@@ -1,15 +1,26 @@
 package ru.alexgyver.gyver_twink.calibrate.domain
 
 import android.util.Log
+import com.hivemq.client.mqtt.MqttClientState
 
 import com.hivemq.client.mqtt.datatypes.MqttQos
+import com.hivemq.client.mqtt.mqtt5.Mqtt5AsyncClient
 import com.hivemq.client.mqtt.mqtt5.message.publish.Mqtt5Publish
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import org.koin.core.scope.Scope
 import java.util.function.Consumer
 
-private const val SESSION_INTERVAL = 3600L // Keep session for 1 hour after disconnect
+private const val SESSION_INTERVAL = 10L // Keep session for 1 hour after disconnect
 
 class MqttManager(
     val msgClient: MsgClient
@@ -69,40 +80,69 @@ class MqttManager(
     }
 
 
-        fun publish(
-            topic: String,
-            payload: ByteArray,
-            qos: MqttQos = MqttQos.EXACTLY_ONCE,
-            retain: Boolean = false
-        ): Flow<Unit> {
-            val publishFlow = MutableStateFlow<Unit?>(null)
+    fun publish(
+        topic: String,
+        payload: ByteArray,
+        qos: MqttQos = MqttQos.EXACTLY_ONCE,
+        retain: Boolean = false
+    ): Flow<Unit> {
+        val publishFlow = MutableStateFlow<Unit?>(null)
 
-            msgClient.client
-                .publishWith()
-                .topic(topic)
-                .qos(qos)
-                .retain(retain)
-                .payload(payload)
-                .send()
-                .whenComplete { _, throwable ->
-                    if (throwable == null) {
-                        Log.i(TAG, "Published message to topic '$payload'")
-                        publishFlow.value = Unit
-                    } else {
-                        Log.e(TAG, "Failed to publish message to topic '$topic'", throwable)
-                        throw throwable
-                    }
+        msgClient.client
+            .publishWith()
+            .topic(topic)
+            .qos(qos)
+            .retain(retain)
+            .payload(payload)
+            .send()
+            .whenComplete { _, throwable ->
+                if (throwable == null) {
+                    Log.i(TAG, "Published message to topic '$payload'")
+                    publishFlow.value = Unit
+                } else {
+                    Log.e(TAG, "Failed to publish message to topic '$topic'", throwable)
+                    throw throwable
                 }
+            }
 
-            return publishFlow.filterNotNull()
+        return publishFlow.filterNotNull()
+    }
+
+
+    fun disconnect() {
+        // Before disconnecting, publish 'offline' status gracefully.
+        // This ensures the LWT is only used for unexpected network failures.
+        msgClient.client.disconnect()
+    }
+
+//    private val mqttState = MutableStateFlow("Disconnected")
+//    val qttState = mqttState.asStateFlow()
+
+    fun ensureConnected(): Flow<String> = flow {
+
+
+        if (msgClient.client.state == MqttClientState.CONNECTED) {
+            emit("Connected")
+            return@flow
+        } else {
+            while (msgClient.client.state == MqttClientState.CONNECTING || msgClient.client.state == MqttClientState.CONNECTING_RECONNECT || msgClient.client.state == MqttClientState.DISCONNECTED_RECONNECT) {
+                emit("Connecting")
+                delay(500)
+                return@flow
+            }
+            emit("Disconnected")
+            msgClient.client
+                .connectWith()
+                .cleanStart(false)           // try to resume session if possible
+                .sessionExpiryInterval(SESSION_INTERVAL) // 1 hour
+                .keepAlive(60)
+                .send()
+                .get()
+
+            emit("Connected")
         }
+    }
 
-
-        fun disconnect() {
-            // Before disconnecting, publish 'offline' status gracefully.
-            // This ensures the LWT is only used for unexpected network failures.
-            msgClient.client.disconnect()
-        }
 
     companion object {
         const val CALIBRATE_TOPIC = "el"

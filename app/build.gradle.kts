@@ -2,7 +2,7 @@ import shadow.bundletool.com.android.tools.r8.internal.li
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+//    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -50,9 +50,9 @@ android {
             excludes += listOf("META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties")        }
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+//    kotlinOptions {
+//        jvmTarget = "17"
+//    }
 
     buildFeatures {
         compose = true

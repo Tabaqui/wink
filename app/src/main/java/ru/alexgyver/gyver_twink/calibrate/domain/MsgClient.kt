@@ -3,6 +3,9 @@ package ru.alexgyver.gyver_twink.calibrate.domain
 import com.hivemq.client.mqtt.MqttClient
 import com.hivemq.client.mqtt.datatypes.MqttQos
 import com.hivemq.client.mqtt.mqtt5.Mqtt5AsyncClient
+import com.hivemq.client.mqtt.mqtt5.Mqtt5BlockingClient
+import com.hivemq.client.mqtt.mqtt5.Mqtt5Client
+import com.hivemq.client.mqtt.mqtt5.Mqtt5RxClient
 import com.hivemq.client.mqtt.mqtt5.message.publish.Mqtt5Publish
 import ru.alexgyver.gyver_twink.calibrate.domain.MqttManager.Companion.CALIBRATE_TOPIC
 import java.util.UUID
@@ -16,6 +19,8 @@ private const val PORT = 1883
 class MsgClient {
 
     val client: Mqtt5AsyncClient by lazy { client(lwt()) }
+
+    val client2: Mqtt5AsyncClient by lazy { client0() }
 
     fun get(): Mqtt5AsyncClient {
         return client(lwt())
@@ -40,5 +45,16 @@ class MsgClient {
             .payload(byteArrayOf(Byte.MIN_VALUE))
             .retain(true) // Retain the offline status
             .build()
+    }
+
+    public fun client0(): Mqtt5AsyncClient {
+        return MqttClient.builder()
+            .useMqttVersion5()
+            .identifier(CLIENT_ID)
+            .serverHost(SERVER_URI)
+            .serverPort(PORT)
+            // .sslWithDefaultConfig() // Uncomment for basic TLS
+//            .willPublish(lwtMessage)
+            .buildAsync()
     }
 }

@@ -7,12 +7,21 @@ import androidx.lifecycle.viewModelScope
 import com.hivemq.client.mqtt.datatypes.MqttQos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMap
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -23,6 +32,7 @@ import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.encodeToByteArray
 import ru.alexgyver.gyver_twink.calibrate.domain.Codec
 import ru.alexgyver.gyver_twink.calibrate.domain.MqttManager
+import ru.alexgyver.gyver_twink.calibrate.model.CalibrateState
 import kotlin.random.Random
 
 class SmartHomeViewModel(
@@ -35,38 +45,24 @@ class SmartHomeViewModel(
     val connectionState: LiveData<String> = _connectionState
     private val stripCalibrator = MutableStateFlow(LightEvent.EMPTY)
 
-    val rns = Random(100)
+    private val _stripState = MutableStateFlow<CalibrateState>(CalibrateState.INIT)
+    val stripState = _stripState
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            CalibrateState.INIT)
 
 
-    init {
-        connectToBroker()
-    }
 
-    private fun connectToBroker() {
-        _connectionState.postValue("Connecting...")
-        viewModelScope.launch {
-            mqttManager.connect()
-                .catch { _connectionState.postValue("Connection Failed") }
-                .collect { _connectionState.postValue("Connected") }
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class, ExperimentalCoroutinesApi::class)
     fun calibrate() {
-//        connectToBroker()
         viewModelScope.launch {
-//            codec.encode(LightCommand.CALIBRATE)
             codec.encode(LightCommand.ALL_ON)
-                .map { payload ->
-//                    println(">> ${payload.toHexString()}")
-                    mqttManager.publish(topic = MqttManager.CALIBRATE_TOPIC, payload = payload)
-                }
-                .collect {
-//                    delay(1000)
-//                    waitCalibrated()
-                }
+                .map { mqttManager.publish("el", it) }
+                .collect()
         }
     }
+
+
 
     @OptIn(ExperimentalSerializationApi::class, ExperimentalCoroutinesApi::class)
     private suspend fun waitCalibrated() {
@@ -80,10 +76,19 @@ class SmartHomeViewModel(
 
     }
 
+    fun ensureConnected() {
+        viewModelScope.launch {
+            mqttManager.ensureConnected().collect {
+                _stripState.value = _stripState.value.copy(connected = it)
+            }
+        }
+    }
+
 
     override fun onCleared() {
         super.onCleared()
         mqttManager.disconnect()
+        println(">> disconnected")
     }
 }
 

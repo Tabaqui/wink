@@ -1,102 +1,116 @@
 package ru.alexgyver.gyver_twink.calibrate
 
-import android.app.ActivityManager
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.hardware.input.InputManager
-import android.os.BatteryManager
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
-import android.telephony.TelephonyManager
-import android.view.WindowManager
-import android.widget.Button
-import android.widget.TextView
-import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.camera.core.Camera
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import ru.alexgyver.gyver_twink.R
-import java.util.Locale
-import java.util.UUID
+import ru.alexgyver.gyver_twink.calibrate.model.CalibrateState
+import kotlin.random.Random
 
 
-class MqttActivity : AppCompatActivity() {
-    // Use the by viewModels() Kotlin property delegate from the activity-ktx library
-    // to correctly scope the ViewModel to this Activity's lifecycle.
+class MqttActivity : ComponentActivity() {
 
+    private lateinit var sensorManager: SensorManager
+
+    private val r = Random(100)
     private val viewModel: SmartHomeViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.mqtt_activity)
-        val temperatureTextView: TextView = findViewById(R.id.temperatureTextView)
-        val statusTextView: TextView = findViewById(R.id.statusTextView)
-//        val lightOnButton: Button = findViewById(R.id.lightOn)
-        val lightOffButton: Button = findViewById(R.id.lightOff)
-        // Observe the LiveData from the ViewModel.
-//         The lambda will be executed whenever the temperature data changes.
-        viewModel.temperature.observe(this) { temp ->
-            temperatureTextView.text = temp
-        }
-        viewModel.connectionState.observe(this) { state ->
-            statusTextView.text = "Status: $state"
-        }
-        // Set up button listeners to call ViewModel methods, forwarding user intent.
-//        lightOnButton.setOnClickListener {
-//            viewModel.setLightState(true)
-//        }
-        lightOffButton.setOnClickListener {
-            viewModel.calibrate()
+
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+
+        println("${Build.FINGERPRINT}")
+
+        listAllSensors()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                println(">> started")
+                viewModel.ensureConnected()
+            }
         }
 
-//        println("h " + Build.HARDWARE)
-//            fetchDeviceInfo()
+        setContent {
 
-//        val props = getDeviceProperties(this)           // or context
-//        props.forEach { (key, value) ->
-//            println("$key: $value")
-//        }
+            MaterialTheme {
+                val state = viewModel.stripState.collectAsStateWithLifecycle(
+                    lifecycle = lifecycle,
+                    initialValue = CalibrateState.INIT
+                )
+
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 64.dp),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "Status: ",
+                            color = Color.Black,
+                            fontSize = 16.sp
+                        )
+
+                        Text(
+                            text = state.value.connected,
+                            color = Color.Black,
+                            fontSize = 16.sp
+                        )
+                    }
+
+                    Button({ viewModel.calibrate() } ) {
+                        Text(
+                            text = "Calibrate",
+                            color = Color.White,
+                            fontSize = 16.sp
+                        )
+                    }
+                }
+            }
+
+        }
 
     }
 
-//    private fun fetchDeviceInfo() {
-//        val uniquePseudoID =
-//            "35" + Build.BOARD.length % 10 + Build.BRAND.length % 10 + Build.DEVICE.length % 10 + Build.DISPLAY.length % 10 + Build.HOST.length % 10 + Build.ID.length % 10 + Build.MANUFACTURER.length % 10 + Build.MODEL.length % 10 + Build.PRODUCT.length % 10 + Build.TAGS.length % 10 + Build.TYPE.length % 10 + Build.USER.length % 10
-//
-//        val serial = Build.getRadioVersion()
-//        val uuid: String? =
-//            UUID(uniquePseudoID.hashCode().toLong(), serial.hashCode().toLong()).toString()
-//        val brand = Build.BRAND
-//        val modelno = Build.MODEL
-//        val m = Build.DEVICE
-//        val mm = Build.P
-//        val mmm = Build.SUPPORTED_ABIS[1]
-//        val version = Build.VERSION.RELEASE
-//
-//        val windowMetrics = applicationContext.createDisplayContext(display)
-//            .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION, null)
-//            .getSystemService(WindowManager::class.java)
-//            .maximumWindowMetrics
+    private fun listAllSensors() {
+        val allSensors: List<Sensor> = sensorManager.getSensorList(Sensor.TYPE_ALL)
+        val sensorListText = StringBuilder("Available Sensors (${allSensors.size}):\n\n")
 
-//        InputManager.
-//        println(">> fetchDeviceInfo: \n " +
-//                    "\n uuid is : " + uuid +
-//                    "\n brand is: " + brand +
-//                    "\n model is: " + modelno +
-//                    "\n version is: " + version +
-//                    "\n m is: " + m +
-//                    "\n mm is: " + mm +
-//                    "\n mmm is: " + windowMetrics +
-//
-//            "\n board" + Build.BOARD +
-//            "\n "
-//        )
-//    }
+        for (sensor in allSensors) {
+            println(
+                ">>• ${sensor.name}\n" +
+                        "  Type: ${sensor.id} (ID: ${sensor.type})\n" +
+                        "  Vendor: ${sensor.vendor}\n" +
+                        "  Resolution: ${sensor.resolution}\n" +
+                        "  Max Range: ${sensor.maximumRange}\n" +
+                        "  Power: ${sensor.power} mA\n\n"
+            )
+        }
 
+//        tvAvailableSensors.text = sensorListText.toString()
+        println(">> Sensors Found ${allSensors.size} sensors")
+    }
 
-//    fun getDeviceProperties(context: Context): Map<String, String> {
-//
-//    }
 }
